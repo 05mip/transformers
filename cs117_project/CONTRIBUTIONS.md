@@ -26,3 +26,10 @@ Original repository: https://github.com/huggingface/transformers
 | `cs117_project/results/*` | Saved outputs behind every reported number: `*_test.json` / `fewshot_curve.png` (single check-in split), `*_cv.json` / `fewshot_cv_curve.png` (4-fold CV). |
 | `cs117_project/README.md` | Project overview, setup, reproduction steps, results tables and external resources. |
 | `cs117_project/CONTRIBUTION.md` | This file. |
+
+
+# PRESENTATION READINGS
+Michael Ip - 2, 5
+Brian Both - 6, 7
+Justin Le - 4
+Anish Katta - 1, 3
