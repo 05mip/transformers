@@ -40,6 +40,43 @@ A GPU is optional. Without one, the embedding step runs on the CPU and takes lon
 
 ---
 
+## Code map
+
+```
+cs117_project/
+├── README.md            this file: setup, code map, how to reproduce, results
+├── CONTRIBUTIONS.md      what each file does
+├── common.py            shared settings: classes, zero-shot prompt, model IDs, paths
+├── smoke_test.py        checks that CLIP, SigLIP and DINOv2 load and run
+│
+├── collect_images.py    [1] download candidate images from Wikimedia Commons and Openverse
+├── collect_web.py       [1] download candidate images from Bing
+├── make_splits.py       [2] remove near-duplicates, cap images per photographer, assign 4 folds
+├── embed.py             [3] compute frozen image and text features (the models come from transformers)
+├── baselines.py         [4] random-guess and zero-shot baselines
+├── fewshot.py           [4] k-shot logistic regression sweep (1 to 32 shots)
+├── evaluation.py        [5] accuracy, bootstrap confidence intervals, confusion matrices
+├── plot_results.py      [5] accuracy-vs-shots plot
+│
+├── data/
+│   ├── raw/<class>/            the dataset: hand-reviewed images, one folder per bike type
+│   ├── review_view/<class>/    candidates not in the dataset (reject/, unreviewed/)
+│   ├── labeling_criteria.md    rule for each bike type, used during hand review
+│   ├── manifest_raw.csv        source URL, license and author of every downloaded image
+│   ├── manual_sources.csv      source URL and photographer of every hand-added image
+│   ├── folds.csv               4-fold cross-validation assignment (used for all reported results)
+│   └── splits.csv              earlier single test split
+│
+└── results/                    saved outputs behind every reported number (*_cv.json, *_test.json, plots)
+```
+
+Numbers in brackets are the pipeline steps on slide 3 of our presentation:
+[1] image collection and manual verification → [2] near-duplicate removal and group-aware split → [3] frozen features → [4] zero-shot and k-shot classifiers → [5] evaluation over 4 folds × 5 draws.
+
+Every file in `cs117_project/` was written by our team, and no file outside it was modified. From the original repository we use only the Hugging Face `transformers` model classes (`AutoModel`, `AutoProcessor`) and pretrained weights, loaded in `embed.py`.
+
+---
+
 ## Reproducing the results
 
 The dataset (`data/raw/`) and fold assignments (`data/folds.csv`) are included in the repository. To reproduce the reported numbers exactly, use the committed `data/folds.csv` and begin at step 2. The "Rebuilding the dataset" section is only needed to collect the images again from scratch.
