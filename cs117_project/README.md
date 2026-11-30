@@ -79,7 +79,7 @@ Every file in `cs117_project/` was written by our team, and no file outside it w
 
 ## Reproducing the results
 
-The dataset (`data/raw/`) and fold assignments (`data/folds.csv`) are included in the repository. To reproduce the reported numbers exactly, use the committed `data/folds.csv` and begin at step 2. The "Rebuilding the dataset" section is only needed to collect the images again from scratch.
+The dataset (`data/raw/`) and fold assignments (`data/folds.csv`) are included in the repository. Step 1 recreates the committed `data/folds.csv` exactly, so it can be skipped. The "Rebuilding the dataset" section is only needed to collect the images again from scratch.
 
 **1. Create the folds (optional)**
 
@@ -87,7 +87,7 @@ The dataset (`data/raw/`) and fold assignments (`data/folds.csv`) are included i
 python cs117_project/make_splits.py --folds 4 --max-per-source 15
 ```
 
-Writes `data/folds.csv`. Skip this step when reproducing the reported results: rerunning it keeps the same 462 images and photographer groups but may assign them to different folds, which changes the numbers slightly.
+Writes `data/folds.csv`: 487 images in 4 folds, identical to the committed file.
 
 **2. Compute embeddings**
 
@@ -153,13 +153,13 @@ python cs117_project/plot_results.py
 
 ### Baseline
 
-The baseline is zero-shot CLIP, which uses no labeled examples, only the text prompt "a photo of a {bike type}." It was evaluated on all 462 images.
+The baseline is zero-shot CLIP, which uses no labeled examples, only the text prompt "a photo of a {bike type}." It was evaluated on all 487 images.
 
 | Method           | Top-1 (%) | 95% CI    | Balanced acc. (%) |
 | ---------------- | --------- | --------- | ----------------- |
 | Random guess     | 14.3      | –         | 14.3              |
-| Zero-shot CLIP   | 67.3      | 62.8–71.4 | 68.2              |
-| Zero-shot SigLIP | 95.2      | 93.3–97.2 | 95.4              |
+| Zero-shot CLIP   | 68.8      | 64.9–72.7 | 69.0              |
+| Zero-shot SigLIP | 95.5      | 93.6–97.3 | 95.6              |
 
 Source: `results/baseline_cv.json`
 
@@ -169,9 +169,9 @@ Top-1 accuracy (%), mean ± std. The 0-shot column uses the zero-shot prompt; DI
 
 | Shots per class | 0          | 1          | 2          | 4          | 8          | 16         | 32         |
 | --------------- | ---------- | ---------- | ---------- | ---------- | ---------- | ---------- | ---------- |
-| CLIP            | 67.3 ± 4.0 | 42.0 ± 7.4 | 46.8 ± 6.6 | 61.3 ± 6.0 | 70.1 ± 4.9 | 75.0 ± 5.2 | 79.2 ± 3.8 |
-| SigLIP          | 95.2 ± 1.0 | 64.9 ± 4.9 | 77.9 ± 8.4 | 86.9 ± 4.4 | 92.7 ± 2.5 | 94.0 ± 2.5 | 95.0 ± 1.6 |
-| DINOv2          | –          | 39.2 ± 8.6 | 43.2 ± 8.5 | 54.8 ± 5.1 | 69.1 ± 4.6 | 77.6 ± 5.8 | 83.5 ± 4.4 |
+| CLIP            | 68.9 ± 3.6 | 47.8 ± 7.7 | 51.5 ± 7.7 | 63.4 ± 7.2 | 74.5 ± 5.3 | 78.5 ± 2.4 | 80.6 ± 2.8 |
+| SigLIP          | 95.4 ± 2.3 | 72.7 ± 6.3 | 77.8 ± 6.9 | 87.4 ± 5.8 | 92.4 ± 4.0 | 95.2 ± 2.7 | 95.2 ± 3.0 |
+| DINOv2          | –          | 43.1 ± 6.7 | 42.8 ± 6.9 | 59.1 ± 7.8 | 69.0 ± 6.5 | 77.8 ± 2.7 | 82.7 ± 2.6 |
 
 Source: `results/fewshot_cv.json`; plot: `results/fewshot_cv_curve.png`. The JSON files also include per-class accuracy, confusion matrices and per-fold model rankings.
 
@@ -180,7 +180,7 @@ Source: `results/fewshot_cv.json`; plot: `results/fewshot_cv_curve.png`. The JSO
 ## Data
 
 - 539 hand-reviewed images across 7 classes, stored in `data/raw/<class>/`
-- The reported results use 462 images: the 514 in `data/raw/` at the time, after removing near-duplicates and limiting each photographer to 15 images per class. 25 road images were added afterwards (Nov 18) and will be included in the next run
+- 487 images are used after removing near-duplicates and limiting each photographer to 15 images per class (including 25 road images added on Nov 18)
 - Folds are grouped by photographer, so images from the same photographer never appear in both training and test
 - Sources are recorded for every image: URL, license and author in `data/manifest_raw.csv` (downloaded images), and URL and photographer in `data/manual_sources.csv` (manually added images)
 
@@ -202,4 +202,4 @@ Source: `results/fewshot_cv.json`; plot: `results/fewshot_cv_curve.png`. The JSO
 
 ## Files
 
-See `CONTRIBUTION.md` for a description of each file.
+See `CONTRIBUTIONS.md` for a description of each file.
