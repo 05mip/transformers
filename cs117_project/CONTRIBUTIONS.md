@@ -1,4 +1,4 @@
-# CONTRIBUTION
+# CONTRIBUTIONS
 
 Team 11, CS 117. Everything we wrote lives in `cs117_project/`. No upstream
 `transformers` source files are modified (check with `git diff upstream/main --stat`).
@@ -25,8 +25,50 @@ Original repository: https://github.com/huggingface/transformers
 | `cs117_project/data/labeling_criteria.md` | One-line rule per bike type and the reject reasons. |
 | `cs117_project/results/*` | Saved outputs behind every reported number: `*_test.json` / `fewshot_curve.png` (single check-in split), `*_cv.json` / `fewshot_cv_curve.png` (4-fold CV). |
 | `cs117_project/README.md` | Project overview, setup, reproduction steps, results tables and external resources. |
-| `cs117_project/CONTRIBUTION.md` | This file. |
+| `cs117_project/NOTES.md` | Dated project log: what we did, what broke and how we fixed it, open to-dos, and the AI-tool use disclosure / mistake log. |
+| `cs117_project/KFOLD_PLAN.md` | Plan for the group-aware 4-fold cross-validation. |
+| `cs117_project/CONTRIBUTIONS.md` | This file. |
 
+
+# TEAM MEMBERS AND GITHUB ACCOUNTS
+
+| Member | GitHub username(s) | Git author name in commits |
+|---|---|---|
+| Justin Le | `Jainormus`, `TCPJMan` | `Justin` |
+| Brian Both | `BrianBoth` | `Brian Both` |
+| Michael Ip | `05mip` | `Michael Ip` |
+| Anish Katta | `AnishKatta` | `Anish Katta` |
+
+Justin Le committed from two accounts (`Jainormus` and `TCPJMan`), both under the author name `Justin`.
+The cross-validation commits `647e295`, `254fdc2` and `9b32004` are Justin Le's.
+
+# CONTRIBUTIONS BY MEMBER (with commits)
+
+**Michael Ip (`05mip`)**
+- `a989353`: set up the fork and `cs117_project/` (smoke test, contributions file, project log `NOTES.md`).
+- `35ece89`: dataset tooling, hand-review workflow, splits, and the embedding / baseline / few-shot pipeline.
+- `142cc29`: added the hand-reviewed bike image dataset; pipeline reads images from `data/raw`.
+- `f37f9e6`: final check-in run using all hand-reviewed images; refreshed splits and results.
+
+**Justin Le (`Jainormus` / `TCPJMan`)**
+- `0c38b5a`: added 30 BMX and 30 hybrid images.
+- `647e295`: added the photographer (`author`) column to `manual_sources.csv` so manual images are grouped by author.
+- `254fdc2`: added group-aware 4-fold cross-validation (`make_splits.py --folds 4`, `KFOLD_PLAN.md`).
+- `9b32004`: ran 4-fold CV (zero-shot and 1-32 shot), results in `results/*_cv.json`, logged in `NOTES.md`.
+- `b2033c0`: added the presentation reading assignments.
+- Restored `NOTES.md` and `KFOLD_PLAN.md` to the repository and added GitHub usernames to this file.
+
+**Brian Both (`BrianBoth`)**
+- `6e42de6`: wrote the project `README.md`.
+- `e931db5`: added 25 road bike images (with sources in `manual_sources.csv`) and updated the README.
+- `cd33ee2`: renamed `CONTRIBUTION.md` to `CONTRIBUTIONS.md` and added the code map to the README.
+- `87b3d6f`: updated the README results with the rerun numbers.
+
+**Anish Katta (`AnishKatta`)**
+- `d95d384`: moved 4 tandem and mountain bike images from the reject folders into the dataset.
+- `86fb353`: moved two recumbent tandems into the tandem class.
+- `7863bef`: regenerated `data/folds.csv` with the 25 new road images.
+- `318e36c`: reran cross-validation on the updated folds (`baseline_cv.json`, `fewshot_cv.json`, `fewshot_cv_curve.png`).
 
 # PRESENTATION READINGS
 Michael Ip - 2, 5
