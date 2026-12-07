@@ -1,7 +1,6 @@
 # CONTRIBUTIONS
 
-Team 11, CS 117. Everything we wrote lives in `cs117_project/`. No upstream
-`transformers` source files are modified (check with `git diff upstream/main --stat`).
+Team 11, CS 117. Our code is in `cs117_project/`. No upstream `transformers` source files are modified.
 Original repository: https://github.com/huggingface/transformers
 
 | File | Why |
@@ -13,9 +12,9 @@ Original repository: https://github.com/huggingface/transformers
 | `cs117_project/common.py` | Shared constants: classes, fixed zero-shot prompt, model IDs, paths, run provenance. |
 | `cs117_project/embed.py` | Embeds every split image with each frozen model and caches the features. |
 | `cs117_project/evaluation.py` | Loads cached features per split; top-1 accuracy with bootstrap CI, per-class accuracy, confusion matrix. |
-| `cs117_project/baselines.py` | Random-guess and zero-shot CLIP/SigLIP baselines -> `results/baseline_test.json`. |
-| `cs117_project/fewshot.py` | k-shot logistic-regression sweep over models, shots and seeds -> `results/fewshot_test.json`. |
-| `cs117_project/plot_results.py` | Accuracy-vs-shots curve -> `results/fewshot_curve.png`. |
+| `cs117_project/baselines.py` | Random-guess and zero-shot CLIP/SigLIP baselines -> `results/baseline_test.json` or `baseline_cv.json` (`--cv`). |
+| `cs117_project/fewshot.py` | k-shot logistic-regression sweep over models, shots and seeds -> `results/fewshot_test.json` or `fewshot_cv.json` (`--cv`). |
+| `cs117_project/plot_results.py` | Accuracy-vs-shots curve -> `results/fewshot_curve.png` or `fewshot_cv_curve.png` (`--cv`). |
 | `cs117_project/data/manifest_raw.csv` | Every downloaded image with its source URL and license, so the dataset can be rebuilt. |
 | `cs117_project/data/raw/` | The dataset: hand-reviewed images, one folder per bike type. |
 | `cs117_project/data/review_view/` | Candidates not in the dataset (`reject/`, `unreviewed/`), kept so decisions can be revisited. |
@@ -23,11 +22,12 @@ Original repository: https://github.com/huggingface/transformers
 | `cs117_project/data/folds.csv` | 4-fold cross-validation assignment (stratified by class, grouped by photographer). |
 | `cs117_project/data/manual_sources.csv` | URL and photographer (`author`) for every hand-added image. |
 | `cs117_project/data/labeling_criteria.md` | One-line rule per bike type and the reject reasons. |
-| `cs117_project/results/*` | Saved outputs behind every reported number: `*_test.json` / `fewshot_curve.png` (single check-in split), `*_cv.json` / `fewshot_cv_curve.png` (4-fold CV). |
-| `cs117_project/README.md` | Project overview, setup, reproduction steps, results tables and external resources. |
+| `results/*` | Saved outputs behind every reported number: `*_test.json` / `fewshot_curve.png` (single check-in split), `*_cv.json` / `fewshot_cv_curve.png` (4-fold CV). |
+| `README.md` | Project overview, setup, results. |
+| `requirements.txt` | Pinned dependencies. |
 | `cs117_project/NOTES.md` | Dated project log: what we did, what broke and how we fixed it, open to-dos, and the AI-tool use disclosure / mistake log. |
 | `cs117_project/KFOLD_PLAN.md` | Plan for the group-aware 4-fold cross-validation. |
-| `cs117_project/CONTRIBUTIONS.md` | This file. |
+| `CONTRIBUTIONS.md` | This file. |
 
 
 # TEAM MEMBERS AND GITHUB ACCOUNTS
@@ -57,6 +57,7 @@ The cross-validation commits `647e295`, `254fdc2` and `9b32004` are Justin Le's.
 - `9b32004`: ran 4-fold CV (zero-shot and 1-32 shot), results in `results/*_cv.json`, logged in `NOTES.md`.
 - `b2033c0`: added the presentation reading assignments.
 - Restored `NOTES.md` and `KFOLD_PLAN.md` to the repository and added GitHub usernames to this file.
+- Prepared the submission: restructured `README.md`, added `requirements.txt`, moved `README.md`, `CONTRIBUTIONS.md` and `results/` to the top level, and tested every command from a fresh copy.
 
 **Brian Both (`BrianBoth`)**
 - `6e42de6`: wrote the project `README.md`.

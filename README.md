@@ -1,339 +1,104 @@
-<!---
-Copyright 2020 The HuggingFace Team. All rights reserved.
+# CS117 Final Project, Team 11: Few-shot bike type classification
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+Fork of [huggingface/transformers](https://github.com/huggingface/transformers). Our code is in `cs117_project/`; the original README is `README_transformers.md`.
 
-    http://www.apache.org/licenses/LICENSE-2.0
+## Summary
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
+We test how well frozen CLIP, SigLIP and DINOv2 embeddings classify 7 similar bike types, using 487 hand-reviewed images. We compare zero-shot prompts with logistic regression trained on 1 to 32 examples per class, under group-aware 4-fold cross-validation. Zero-shot SigLIP reaches 95.4% top-1 accuracy, which no model beats even with 32 examples per class.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/datasets/huggingface/documentation-images/raw/main/transformers-logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/datasets/huggingface/documentation-images/raw/main/transformers-logo-light.svg">
-    <img alt="Hugging Face Transformers Library" src="https://huggingface.co/datasets/huggingface/documentation-images/raw/main/transformers-logo-light.svg" width="352" height="59" style="max-width: 100%;">
-  </picture>
-  <br/>
-  <br/>
-</p>
+## Code map
 
-<p align="center">
-    <a href="https://huggingface.com/models"><img alt="Checkpoints on Hub" src="https://img.shields.io/endpoint?url=https://huggingface.co/api/shields/models&color=brightgreen"></a>
-    <a href="https://circleci.com/gh/huggingface/transformers"><img alt="Build" src="https://img.shields.io/circleci/build/github/huggingface/transformers/main"></a>
-    <a href="https://github.com/huggingface/transformers/blob/main/LICENSE"><img alt="GitHub" src="https://img.shields.io/github/license/huggingface/transformers.svg?color=blue"></a>
-    <a href="https://huggingface.co/docs/transformers/index"><img alt="Documentation" src="https://img.shields.io/website/http/huggingface.co/docs/transformers/index.svg?down_color=red&down_message=offline&up_message=online"></a>
-    <a href="https://github.com/huggingface/transformers/releases"><img alt="GitHub release" src="https://img.shields.io/github/release/huggingface/transformers.svg"></a>
-    <a href="https://github.com/huggingface/transformers/blob/main/CODE_OF_CONDUCT.md"><img alt="Contributor Covenant" src="https://img.shields.io/badge/Contributor%20Covenant-v2.0%20adopted-ff69b4.svg"></a>
-    <a href="https://zenodo.org/badge/latestdoi/155220641"><img src="https://zenodo.org/badge/155220641.svg" alt="DOI"></a>
-</p>
+All files below are ours. No transformers source files were changed.
 
-<h4 align="center">
-    <p>
-        <b>English</b> |
-        <a href="i18n/README_zh-hans.md">简体中文</a> |
-        <a href="i18n/README_zh-hant.md">繁體中文</a> |
-        <a href="i18n/README_ko.md">한국어</a> |
-        <a href="i18n/README_es.md">Español</a> |
-        <a href="i18n/README_ja.md">日本語</a> |
-        <a href="i18n/README_hd.md">हिन्दी</a> |
-        <a href="i18n/README_mr.md">मराठी</a> |
-        <a href="i18n/README_ru.md">Русский</a> |
-        <a href="i18n/README_pt-br.md">Português</a> |
-        <a href="i18n/README_te.md">తెలుగు</a> |
-        <a href="i18n/README_fr.md">Français</a> |
-        <a href="i18n/README_de.md">Deutsch</a> |
-        <a href="i18n/README_it.md">Italiano</a> |
-        <a href="i18n/README_vi.md">Tiếng Việt</a> |
-        <a href="i18n/README_ar.md">العربية</a> |
-        <a href="i18n/README_ur.md">اردو</a> |
-        <a href="i18n/README_bn.md">বাংলা</a> |
-        <a href="i18n/README_fa.md">فارسی</a> |
-        <a href="i18n/README_ro.md">Română</a> |
-        <a href="i18n/README_tr.md">Türkçe</a>
-    </p>
-</h4>
+| Path | What it does |
+| --- | --- |
+| `cs117_project/common.py` | Shared settings: classes, zero-shot prompt, model IDs, paths |
+| `cs117_project/smoke_test.py` | Checks that the three models load and run |
+| `cs117_project/collect_images.py` | Downloads candidate images from Wikimedia Commons and Openverse |
+| `cs117_project/collect_web.py` | Downloads candidate images from Bing |
+| `cs117_project/make_splits.py` | Removes near-duplicates and writes the 4-fold split (`data/folds.csv`) or the check-in split (`data/splits.csv`) |
+| `cs117_project/embed.py` | Computes and caches frozen image and text embeddings |
+| `cs117_project/evaluation.py` | Accuracy, bootstrap CI, per-class accuracy, confusion matrix |
+| `cs117_project/baselines.py` | Random and zero-shot baselines |
+| `cs117_project/fewshot.py` | k-shot logistic regression sweep and per-fold model ranking |
+| `cs117_project/plot_results.py` | Accuracy-vs-shots plot |
+| `cs117_project/data/raw/` | The dataset, one folder per class |
+| `cs117_project/data/review_view/` | Rejected and unreviewed candidates |
+| `cs117_project/data/labeling_criteria.md` | Labeling rule for each class |
+| `cs117_project/data/manifest_raw.csv`, `manual_sources.csv` | Source URL, license and author of every image |
+| `cs117_project/data/folds.csv` | 4-fold assignment, grouped by photographer |
+| `cs117_project/data/splits.csv` | Check-in single split |
+| `cs117_project/NOTES.md`, `KFOLD_PLAN.md` | Project log and cross-validation plan |
+| `results/` | Saved outputs for every reported result |
 
-<h3 align="center">
-    <p>State-of-the-art pretrained models for inference and training</p>
-</h3>
+## Borrowed code, models, and data
 
-<h3 align="center">
-    <img src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformers/transformers_as_a_model_definition.png"/>
-</h3>
+- [huggingface/transformers](https://github.com/huggingface/transformers), forked at commit [`95bafdcc`](https://github.com/huggingface/transformers/commit/95bafdcccfffe17ec383999fc39273867b11385e): loads the pretrained models (`AutoModel`, `AutoProcessor`). Unmodified.
+- Models from the Hugging Face Hub, used frozen: [CLIP ViT-B/16](https://huggingface.co/openai/clip-vit-base-patch16), [SigLIP B/16](https://huggingface.co/google/siglip-base-patch16-224), [DINOv2-B](https://huggingface.co/facebook/dinov2-base).
+- Libraries: [PyTorch](https://pytorch.org/) (models), [scikit-learn](https://scikit-learn.org/) (logistic regression, fold assignment), [NumPy](https://numpy.org/), [Pillow](https://python-pillow.org/), [matplotlib](https://matplotlib.org/), [requests](https://requests.readthedocs.io/) and [icrawler](https://github.com/hellock/icrawler) (image download).
+- Images from [Wikimedia Commons](https://commons.wikimedia.org/), [Openverse](https://openverse.org/), [Bing image search](https://www.bing.com/images) and other web pages; sources listed per image in `manifest_raw.csv` and `manual_sources.csv`.
+- **AI tools:** Claude Code was used under team direction to help write `smoke_test.py` and `CONTRIBUTIONS.md` (see `NOTES.md` for details).
 
-Transformers acts as the model-definition framework for state-of-the-art machine learning with text, computer
-vision, audio, video, and multimodal models, for both inference and training.
+## Setup and experiments
 
-It centralizes the model definition so that this definition is agreed upon across the ecosystem. `transformers` is the
-pivot across frameworks: if a model definition is supported, it will be compatible with the majority of training
-frameworks (Axolotl, Unsloth, DeepSpeed, FSDP, PyTorch-Lightning, ...), inference engines (vLLM, SGLang, TGI, ...),
-and adjacent modeling libraries (llama.cpp, mlx, ...) which leverage the model definition from `transformers`.
+Run from the repository root with Python 3.12. A GPU is optional.
 
-We pledge to help support new state-of-the-art models and democratize their usage by having their model definition be
-simple, customizable, and efficient.
-
-There are over 1M+ Transformers [model checkpoints](https://huggingface.co/models?library=transformers&sort=trending) on the [Hugging Face Hub](https://huggingface.co/models) you can use.
-
-Explore the [Hub](https://huggingface.co/) today to find a model and use Transformers to help you get started right away.
-
-## Installation
-
-Transformers works with Python 3.11+, and [PyTorch](https://pytorch.org/get-started/locally/) 2.6+.
-
-Create and activate a virtual environment with [venv](https://docs.python.org/3/library/venv.html) or [uv](https://docs.astral.sh/uv/), a fast Rust-based Python package and project manager.
-
-```py
-# venv
-python -m venv .my-env
-source .my-env/bin/activate
-# uv
-uv venv .my-env
-source .my-env/bin/activate
-```
-
-Install Transformers in your virtual environment.
-
-```py
-# pip
-pip install "transformers[torch]"
-
-# uv
-uv pip install "transformers[torch]"
-```
-
-Install Transformers from source if you want the latest changes in the library or are interested in contributing. However, the *latest* version may not be stable. Feel free to open an [issue](https://github.com/huggingface/transformers/issues) if you encounter an error.
-
-```shell
-git clone https://github.com/huggingface/transformers.git
+```bash
+git clone https://github.com/05mip/transformers.git
 cd transformers
-
-# pip
-pip install '.[torch]'
-
-# uv
-uv pip install '.[torch]'
+pip install -r requirements.txt
+python cs117_project/smoke_test.py
 ```
 
-## Quickstart
+The dataset is committed. Models download from the Hugging Face Hub on first run.
 
-Get started with Transformers right away with the [Pipeline](https://huggingface.co/docs/transformers/pipeline_tutorial) API. The `Pipeline` is a high-level inference class that supports text, audio, vision, and multimodal tasks. It handles preprocessing the input and returns the appropriate output.
+**Final results (4-fold CV).** Run in order; all steps together take about 5 minutes on a CPU.
 
-Instantiate a pipeline and specify model to use for text generation. The model is downloaded and cached so you can easily reuse it again. Finally, pass some text to prompt the model.
-
-```py
-from transformers import pipeline
-
-pipeline = pipeline(task="text-generation", model="Qwen/Qwen2.5-1.5B")
-pipeline("the secret to baking a really good cake is ")
-[{'generated_text': 'the secret to baking a really good cake is 1) to use the right ingredients and 2) to follow the recipe exactly. the recipe for the cake is as follows: 1 cup of sugar, 1 cup of flour, 1 cup of milk, 1 cup of butter, 1 cup of eggs, 1 cup of chocolate chips. if you want to make 2 cakes, how much sugar do you need? To make 2 cakes, you will need 2 cups of sugar.'}]
+```bash
+python cs117_project/embed.py
+python cs117_project/baselines.py --cv
+python cs117_project/fewshot.py --cv --shots 1 2 4 8 16 32
+python cs117_project/plot_results.py --cv
 ```
 
-To chat with a model, the usage pattern is the same. The only difference is you need to construct a chat history (the input to `Pipeline`) between you and the system.
+**Check-in results (single split).** After `embed.py`:
 
-> [!TIP]
-> You can also chat with a model directly from the command line, as long as [`transformers serve` is running](https://huggingface.co/docs/transformers/main/en/serving).
-> ```shell
-> transformers chat Qwen/Qwen2.5-0.5B-Instruct
-> ```
-
-```py
-import torch
-from transformers import pipeline
-
-chat = [
-    {"role": "system", "content": "You are a sassy, wise-cracking robot as imagined by Hollywood circa 1986."},
-    {"role": "user", "content": "Hey, can you tell me any fun things to do in New York?"}
-]
-
-pipeline = pipeline(task="text-generation", model="meta-llama/Meta-Llama-3-8B-Instruct", dtype=torch.bfloat16, device_map="auto")
-response = pipeline(chat, max_new_tokens=512)
-print(response[0]["generated_text"][-1]["content"])
+```bash
+python cs117_project/baselines.py
+python cs117_project/fewshot.py --shots 1 2 4 8 16
+python cs117_project/plot_results.py
 ```
 
-Expand the examples below to see how `Pipeline` works for different modalities and tasks.
+**Optional:** `make_splits.py --folds 4 --max-per-source 15` recreates `folds.csv`; `collect_images.py` and `collect_web.py` re-download candidate images.
 
-<details>
-<summary>Automatic speech recognition</summary>
+These commands overwrite `results/`; restore with `git checkout -- results`.
 
-```py
-from transformers import pipeline
+## Results
 
-pipeline = pipeline(task="automatic-speech-recognition", model="openai/whisper-large-v3")
-pipeline("https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac")
-{'text': ' I have a dream that one day this nation will rise up and live out the true meaning of its creed.'}
-```
+Reruns on other hardware may differ by up to about 0.6 points.
 
-</details>
+| Result | Produced by | Saved output |
+| --- | --- | --- |
+| Check-in baseline: zero-shot CLIP 69.3%, SigLIP 95.7% | `baselines.py` | `results/baseline_test.json` |
+| Check-in k-shot curve | `fewshot.py --shots 1 2 4 8 16`, `plot_results.py` | `results/fewshot_test.json`, `results/fewshot_curve.png` |
+| Baseline table (below) | `baselines.py --cv` | `results/baseline_cv.json` |
+| k-shot table (below) and per-fold ranking | `fewshot.py --cv --shots 1 2 4 8 16 32` | `results/fewshot_cv.json` |
+| Accuracy-vs-shots plot | `plot_results.py --cv` | `results/fewshot_cv_curve.png` |
 
-<details>
-<summary>Image classification</summary>
+All scripts are in `cs117_project/` and need `embed.py` run first.
 
-<h3 align="center">
-    <a><img src="https://huggingface.co/datasets/Narsil/image_dummy/raw/main/parrots.png"></a>
-</h3>
+**Baseline**, pooled over all 487 images:
 
-```py
-from transformers import pipeline
+| Method | Top-1 (%) | 95% CI | Balanced acc. (%) |
+| --- | --- | --- | --- |
+| Random guess | 14.3 | - | 14.3 |
+| Zero-shot CLIP | 68.8 | 64.9-72.7 | 69.0 |
+| Zero-shot SigLIP | 95.5 | 93.6-97.3 | 95.6 |
 
-pipeline = pipeline(task="image-classification", model="facebook/dinov2-small-imagenet1k-1-layer")
-pipeline("https://huggingface.co/datasets/Narsil/image_dummy/raw/main/parrots.png")
-[{'label': 'macaw', 'score': 0.997848391532898},
- {'label': 'sulphur-crested cockatoo, Kakatoe galerita, Cacatua galerita',
-  'score': 0.0016551691805943847},
- {'label': 'lorikeet', 'score': 0.00018523589824326336},
- {'label': 'African grey, African gray, Psittacus erithacus',
-  'score': 7.85409429227002e-05},
- {'label': 'quail', 'score': 5.502637941390276e-05}]
-```
+**Top-1 accuracy (%) vs. examples per class**, mean ± std over 4 folds x 5 draws. Shot 0 is zero-shot, averaged per fold, so it differs slightly from the pooled baseline.
 
-</details>
-
-<details>
-<summary>Visual question answering</summary>
-
-<h3 align="center">
-    <a><img src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformers/tasks/idefics-few-shot.jpg"></a>
-</h3>
-
-```py
-from transformers import pipeline
-
-pipeline = pipeline(task="visual-question-answering", model="Salesforce/blip-vqa-base")
-pipeline(
-    image="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformers/tasks/idefics-few-shot.jpg",
-    question="What is in the image?",
-)
-[{'answer': 'statue of liberty'}]
-```
-
-</details>
-
-## Why should I use Transformers?
-
-1. Easy-to-use state-of-the-art models:
-    - High performance on natural language understanding & generation, computer vision, audio, video, and multimodal tasks.
-    - Low barrier to entry for researchers, engineers, and developers.
-    - Few user-facing abstractions with just three classes to learn.
-    - A unified API for using all our pretrained models.
-
-1. Lower compute costs, smaller carbon footprint:
-    - Share trained models instead of training from scratch.
-    - Reduce compute time and production costs.
-    - Hundreds of model architectures with 1M+ pretrained checkpoints across all modalities.
-
-1. Choose the right framework for every part of a model's lifetime:
-    - Train state-of-the-art models in 3 lines of code.
-    - Move a single model between PyTorch/JAX/TF2.0 frameworks at will.
-    - Pick the right framework for training, evaluation, and production.
-
-1. Easily customize a model or an example to your needs:
-    - We provide examples for each architecture to reproduce the results published by its original authors.
-    - Model internals are exposed as consistently as possible.
-    - Model files can be used independently of the library for quick experiments.
-
-<a target="_blank" href="https://huggingface.co/enterprise">
-    <img alt="Hugging Face Enterprise Hub" src="https://github.com/user-attachments/assets/247fb16d-d251-4583-96c4-d3d76dda4925">
-</a><br>
-
-## When shouldn't I use Transformers?
-
-- This library is not a modular toolbox of building blocks for neural nets. The code in the model files is not refactored with additional abstractions on purpose, so that researchers can quickly iterate on each of the models without diving into additional abstractions/files.
-- The training API is optimized to work with PyTorch models provided by Transformers. For generic machine learning loops, you should use another library like [Accelerate](https://huggingface.co/docs/accelerate).
-
-## 100 projects using Transformers
-
-Transformers is more than a toolkit to use pretrained models, it's a community of projects built around it and the
-Hugging Face Hub. We want Transformers to enable developers, researchers, students, professors, engineers, and anyone
-else to build their dream projects.
-
-In order to celebrate Transformers 100,000 stars, we wanted to put the spotlight on the
-community with the [awesome-transformers](./awesome-transformers.md) page which lists 100
-incredible projects built with Transformers.
-
-If you own or use a project that you believe should be part of the list, please open a PR to add it!
-
-## Example models
-
-You can test most of our models directly on their [Hub model pages](https://huggingface.co/models).
-
-Expand each modality below to see a few example models for various use cases.
-
-<details>
-<summary>Audio</summary>
-
-- Audio classification with [CLAP](https://huggingface.co/laion/clap-htsat-fused)
-- Automatic speech recognition with [Parakeet](https://huggingface.co/nvidia/parakeet-ctc-1.1b#transcribing-using-transformers-%F0%9F%A4%97), [Whisper](https://huggingface.co/openai/whisper-large-v3-turbo), [GLM-ASR](https://huggingface.co/zai-org/GLM-ASR-Nano-2512) and [Moonshine-Streaming](https://huggingface.co/UsefulSensors/moonshine-streaming-medium)
-- Keyword spotting with [Wav2Vec2](https://huggingface.co/superb/wav2vec2-base-superb-ks)
-- Speech to speech generation with [Moshi](https://huggingface.co/kyutai/moshiko-pytorch-bf16)
-- Text to audio with [MusicGen](https://huggingface.co/facebook/musicgen-large)
-- Text to speech with [CSM](https://huggingface.co/sesame/csm-1b)
-
-</details>
-
-<details>
-<summary>Computer vision</summary>
-
-- Automatic mask generation with [SAM](https://huggingface.co/facebook/sam-vit-base)
-- Depth estimation with [DepthPro](https://huggingface.co/apple/DepthPro-hf)
-- Image classification with [DINO v2](https://huggingface.co/facebook/dinov2-base)
-- Keypoint detection with [SuperPoint](https://huggingface.co/magic-leap-community/superpoint)
-- Keypoint matching with [SuperGlue](https://huggingface.co/magic-leap-community/superglue_outdoor)
-- Object detection with [RT-DETRv2](https://huggingface.co/PekingU/rtdetr_v2_r50vd)
-- Pose Estimation with [VitPose](https://huggingface.co/usyd-community/vitpose-base-simple)
-- Universal segmentation with [OneFormer](https://huggingface.co/shi-labs/oneformer_ade20k_swin_large)
-- Video classification with [VideoMAE](https://huggingface.co/MCG-NJU/videomae-large)
-
-</details>
-
-<details>
-<summary>Multimodal</summary>
-
-- Audio or text to text with [Voxtral](https://huggingface.co/mistralai/Voxtral-Mini-3B-2507), [Audio Flamingo](https://huggingface.co/nvidia/audio-flamingo-3-hf)
-- Document question answering with [LayoutLMv3](https://huggingface.co/microsoft/layoutlmv3-base)
-- Image or text to text with [Qwen-VL](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct)
-- Image captioning [BLIP-2](https://huggingface.co/Salesforce/blip2-opt-2.7b)
-- OCR-based document understanding with [GOT-OCR2](https://huggingface.co/stepfun-ai/GOT-OCR-2.0-hf)
-- Table question answering with [TAPAS](https://huggingface.co/google/tapas-base)
-- Unified multimodal understanding and generation with [Emu3](https://huggingface.co/BAAI/Emu3-Gen)
-- Vision to text with [Llava-OneVision](https://huggingface.co/llava-hf/llava-onevision-qwen2-0.5b-ov-hf)
-- Visual question answering with [Llava](https://huggingface.co/llava-hf/llava-1.5-7b-hf)
-- Visual referring expression segmentation with [Kosmos-2](https://huggingface.co/microsoft/kosmos-2-patch14-224)
-
-</details>
-
-<details>
-<summary>NLP</summary>
-
-- Masked word completion with [ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base)
-- Named entity recognition with [Gemma](https://huggingface.co/google/gemma-2-2b)
-- Question answering with [Mixtral](https://huggingface.co/mistralai/Mixtral-8x7B-v0.1)
-- Summarization with [BART](https://huggingface.co/facebook/bart-large-cnn)
-- Translation with [T5](https://huggingface.co/google-t5/t5-base)
-- Text generation with [Llama](https://huggingface.co/meta-llama/Llama-3.2-1B)
-- Text classification with [Qwen](https://huggingface.co/Qwen/Qwen2.5-0.5B)
-
-</details>
-
-## Citation
-
-We now have a [paper](https://aclanthology.org/2020.emnlp-demos.6/) you can cite for the 🤗 Transformers library:
-```bibtex
-@inproceedings{wolf-etal-2020-transformers,
-    title = "Transformers: State-of-the-Art Natural Language Processing",
-    author = "Thomas Wolf and Lysandre Debut and Victor Sanh and Julien Chaumond and Clement Delangue and Anthony Moi and Pierric Cistac and Tim Rault and Rémi Louf and Morgan Funtowicz and Joe Davison and Sam Shleifer and Patrick von Platen and Clara Ma and Yacine Jernite and Julien Plu and Canwen Xu and Teven Le Scao and Sylvain Gugger and Mariama Drame and Quentin Lhoest and Alexander M. Rush",
-    booktitle = "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
-    month = oct,
-    year = "2020",
-    address = "Online",
-    publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2020.emnlp-demos.6/",
-    pages = "38--45"
-}
-```
+| Shots | 0 | 1 | 2 | 4 | 8 | 16 | 32 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CLIP | 68.9 ± 3.6 | 47.8 ± 7.7 | 51.5 ± 7.7 | 63.4 ± 7.2 | 74.5 ± 5.3 | 78.5 ± 2.4 | 80.6 ± 2.8 |
+| SigLIP | 95.4 ± 2.3 | 72.7 ± 6.3 | 77.8 ± 6.9 | 87.4 ± 5.8 | 92.4 ± 4.0 | 95.2 ± 2.7 | 95.2 ± 3.0 |
+| DINOv2 | - | 43.1 ± 6.7 | 42.8 ± 6.9 | 59.1 ± 7.8 | 69.0 ± 6.5 | 77.8 ± 2.7 | 82.7 ± 2.6 |

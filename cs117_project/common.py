@@ -19,7 +19,8 @@ FOLDS = DATA / "folds.csv"          # committed: file,label,source,fold (group-a
 MANIFEST = DATA / "manifest_raw.csv"  # committed: source URL / license / author for every downloaded image
 MANUAL_SOURCES = DATA / "manual_sources.csv"  # optional: filename,url for images added by hand
 FEATURES = ROOT / "features"        # git-ignored embedding cache
-RESULTS = ROOT / "results"          # committed outputs
+REPO = ROOT.parent                  # repository root
+RESULTS = REPO / "results"          # committed outputs (top-level results/)
 
 # "folding" dropped 2026-11-16 (team decision to cut scope; often only recognizable by a fold hinge).
 CLASSES = ["road", "mountain", "cruiser", "bmx", "tricycle", "tandem", "hybrid"]
@@ -63,6 +64,15 @@ def read_folds():
     return rows
 
 
+def _rel(path):
+    """Path relative to the repository root, so recorded commands work from any clone location."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(REPO).as_posix()
+    except ValueError:
+        return Path(path).as_posix()
+
+
 def run_info():
     """Provenance stamped into every results file."""
     try:
@@ -72,7 +82,7 @@ def run_info():
     import torch
     import transformers
     return {
-        "command": "python " + " ".join([Path(sys.argv[0]).as_posix().split("transformers/", 1)[-1]] + sys.argv[1:]),
+        "command": "python " + " ".join([_rel(sys.argv[0])] + sys.argv[1:]),
         "git_commit": commit,
         "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "python": platform.python_version(), "torch": torch.__version__,
